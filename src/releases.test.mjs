@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readReleases, releaseFeed } from './releases.mjs';
+import { render } from './site.mjs';
+
+const root = 'https://github.com/REZ3X/lynn-desktop/releases';
+const tag = 'v0.1.18';
+const name = 'Lynn-0.1.18-windows-x64-setup.exe';
+const official = {
+  tag_name: tag, draft: false, name: 'Lynn 0.1.18', published_at: '2026-12-08T10:00:00Z',
+  html_url: `${root}/tag/${tag}`, body: '## Changes\n- Preview\n<script>alert(1)</script>',
+  assets: [{state: 'uploaded', name, browser_download_url: `${root}/download/${tag}/${name}`}],
+};
+test('renders published releases and only verified repository assets', () => {
+  const releases = readReleases([official, { ...official, draft: true }]);
+  assert.equal(releases.length, 1);
+  assert.equal(releases[0].installer, official.assets[0].browser_download_url);
+  const html = render('/releases', { releases });
+  assert.match(html, /Download for Windows/);
+  assert.match(html, /<li>Preview<\/li>/);
+  assert.doesNotMatch(html, /alert\(1\)/);
+  const spoof = {...official, assets: [{...official.assets[0], browser_download_url: 'https://example.org/fake.exe'}]};
+  assert.equal(readReleases([spoof])[0].installer, null);
+});
+test('loads new release content after cache expiry without rebuilding', async () => {
+  let time = 0;
+  let call = 0;
+  const replacement = {...official, name: 'New release notes'};
+  const feed = releaseFeed({ now: () => time, cacheMs: 100, fetchRelease: async (_, options) => {
+    call += 1;
+    if (call === 1) return Response.json([official], { headers: {etag: 'first'} });
+    if (call === 2) {
+      assert.equal(options.headers['If-None-Match'], 'first');
+      return Response.json([replacement], { headers: {etag: 'second'} });
+    }
+    return new Response('', {status: 503});
+  } });
+  assert.equal((await feed()).releases[0].title, 'Lynn 0.1.18');
+  await feed();
+  assert.equal(call, 1);
+  time = 101;
+  assert.equal((await feed()).releases[0].title, 'New release notes');
+  time = 202;
+  const stale = await feed();
+  assert.equal(stale.stale, true);
+  assert.equal(stale.releases[0].title, 'New release notes');
+});
