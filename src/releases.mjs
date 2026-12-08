@@ -27,11 +27,13 @@ export function readReleases(records) {
       return asset ? checkedUrl(asset.browser_download_url, `${releasePath}/download/${tag}/${name}`) : null;
     };
     const filename = `Lynn-${version}-windows-x64-setup.exe`;
+    const appImage = `Lynn-${version}-linux-x64.AppImage`;
     return [{
       tag, version, releaseUrl, time, date: new Date(time).toISOString(),
       title: typeof release.name === 'string' && release.name.trim() ? release.name.trim().slice(0, 150) : `Lynn ${version}`,
       notes: typeof release.body === 'string' ? release.body.slice(0, 40_000) : '',
       installer: assetUrl(filename), checksum: assetUrl(`${filename}.sha256`),
+      appImage: assetUrl(appImage), appImageChecksum: assetUrl(`${appImage}.sha256`),
       preview: release.prerelease === true,
     }];
   }).sort((first, second) => second.time - first.time);

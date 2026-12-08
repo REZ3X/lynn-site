@@ -22,6 +22,17 @@ test('renders published releases and only verified repository assets', () => {
   const spoof = {...official, assets: [{...official.assets[0], browser_download_url: 'https://example.org/fake.exe'}]};
   assert.equal(readReleases([spoof])[0].installer, null);
 });
+
+test('shows an AppImage only when GitHub publishes the matching official asset', () => {
+  const appImage = 'Lynn-0.1.18-linux-x64.AppImage';
+  const url = `${root}/download/${tag}/${appImage}`;
+  const asset = {state: 'uploaded', name: appImage, browser_download_url: url};
+  const releases = readReleases([{ ...official, assets: [...official.assets, asset] }]);
+  assert.equal(releases[0].appImage, url);
+  assert.match(render('/releases', { releases }), /Download Linux AppImage/);
+  const spoof = { ...official, assets: [{ ...asset, browser_download_url: 'https://example.org/fake.AppImage' }] };
+  assert.equal(readReleases([spoof])[0].appImage, null);
+});
 test('loads new release content after cache expiry without rebuilding', async () => {
   let time = 0;
   let call = 0;

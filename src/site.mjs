@@ -7,7 +7,7 @@ export const pages = {
   '/': ['Lynn · Entertainment Harness Research Project', 'Meet Lynn, an open-source Windows desktop companion for watching, listening, and chatting.'],
   '/guide': ['Get started with Lynn', 'Install Lynn, connect ChatGPT, share a window, and try entertainment controls on Windows.'],
   '/docs': ['Lynn documentation', 'Account eligibility, screen sharing, local data, and entertainment tool documentation for Lynn.'],
-  '/releases': ['Lynn releases and downloads', 'Download Lynn for Windows x64 and read the release notes from the official source.'],
+  '/releases': ['Lynn releases and downloads', 'Download Lynn and read the release notes from the official source.'],
 };
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
@@ -28,11 +28,15 @@ function shell(path, body, preview = false) {
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${origin}${path}"><meta property="og:type" content="website">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}">
+<meta property="og:site_name" content="Lynn"><meta property="og:image" content="${origin}/media/lynn-social.png">
+<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lynn’s cat-eared avatar beside the Lynn wordmark and project name">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${origin}/media/lynn-social.png">
 <meta property="og:url" content="${origin}${path}"><meta name="theme-color" content="#f8f2f7">
-<link rel="icon" href="/media/icon.png" type="image/png"><link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/media/icon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/style.css">
 ${preview ? '<script type="module" src="/assets/avatar.js"></script>' : ''}
 </head><body><a class="skip" href="#main">Skip to content</a>
-<header class="masthead"><div class="frame header"><a class="wordmark" href="/" aria-label="Lynn home">Lynn<span>.</span></a>
+<header class="masthead"><div class="frame header"><a class="wordmark" href="/" aria-label="Lynn home"><img class="brand-icon" src="/media/icon.png" width="28" height="28" alt="">Lynn<span>.</span></a>
 <nav aria-label="Main navigation">${links.map(([href, label]) => `<a href="${href}" ${path === href ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav></div></header>
 <main id="main" class="frame">${body}</main>
 <footer class="frame footer"><a href="/" class="wordmark">Lynn<span>.</span></a><span>An open-source research project by <a href="https://github.com/REZ3X">REZ3X</a></span><a href="${repository}">GitHub ↗</a></footer></body></html>`;
@@ -100,11 +104,14 @@ function releasesPage(feed) {
   const content = feed.releases.map(release => `<article class="release" id="${escape(release.tag)}">
       <div class="release-meta"><time datetime="${escape(release.date)}">${date.format(release.time)}</time><a href="${escape(release.releaseUrl)}">${escape(release.tag)} on GitHub ↗</a></div>
       <h2>${escape(release.title)}</h2>
-      <div class="release-downloads">${release.installer ? download(release) : '<span>No Windows setup attached</span>'}
-      ${release.checksum ? `<a class="text-link" href="${escape(release.checksum)}">SHA-256</a>` : ''}</div>
+      ${release.installer ? `<div class="release-downloads">${download(release)}
+      ${release.checksum ? `<a class="text-link" href="${escape(release.checksum)}" aria-label="Windows installer SHA-256">SHA-256</a>` : ''}</div>` : ''}
+      ${release.appImage ? `<div class="release-downloads"><a class="button primary" href="${escape(release.appImage)}">Download Linux AppImage ${icon}</a>
+      ${release.appImageChecksum ? `<a class="text-link" href="${escape(release.appImageChecksum)}" aria-label="Linux AppImage SHA-256">SHA-256</a>` : ''}</div>` : ''}
+      ${!release.installer && !release.appImage ? '<p>No downloads attached to this release.</p>' : ''}
       <div class="notes">${htmlNotes(release.notes)}</div>
     </article>`).join('');
-  return intro('Releases', 'Windows downloads and release notes from the official Lynn desktop repository.') +
+  return intro('Releases', 'Downloads and release notes from the official Lynn desktop repository.') +
     `<div class="reading">${feed.stale ? `<p class="aside">GitHub is temporarily unavailable. <a href="${repository}/releases">View releases on GitHub ↗</a></p>` : ''}
     ${content || `<p class="aside">No published releases are available yet. <a href="${repository}/releases">Check GitHub releases ↗</a></p>`}</div>`;
 }

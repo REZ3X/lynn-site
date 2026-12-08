@@ -13,6 +13,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ribbon); outlin
 .header, .footer { display: flex; align-items: center; gap: 1.5rem; justify-content: space-between; }
 .header { min-height: 4.5rem; }
 .wordmark { font: 400 2.1rem/.9 Georgia, serif; letter-spacing: -.085em; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.brand-icon { display: inline-block; width: .85em; height: .85em; margin-right: .23em; vertical-align: -.02em; }
 .wordmark span, .hero h1 span { color: var(--ribbon); }
 nav { display: flex; gap: clamp(.75rem, 3vw, 2rem); }
 nav a { text-decoration: none; font-weight: 600; font-size: .91rem; color: var(--soft); }
