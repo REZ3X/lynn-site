@@ -30,8 +30,13 @@ test('shows an AppImage only when GitHub publishes the matching official asset',
   const releases = readReleases([{ ...official, assets: [...official.assets, asset] }]);
   assert.equal(releases[0].appImage, url);
   assert.match(render('/releases', { releases }), /Download Linux AppImage/);
+  const home = render('/', { releases });
+  assert.ok(home.includes(`href="${url}">Download Linux AppImage`));
+  assert.ok(home.includes(`href="${official.assets[0].browser_download_url}">Download for Windows`));
+  assert.match(home, /Windows and Linux x64 · Version 0\.1\.18/);
   const spoof = { ...official, assets: [{ ...asset, browser_download_url: 'https://example.org/fake.AppImage' }] };
   assert.equal(readReleases([spoof])[0].appImage, null);
+  assert.doesNotMatch(render('/', { releases: readReleases([spoof, official]) }), /Download Linux AppImage/);
 });
 test('loads new release content after cache expiry without rebuilding', async () => {
   let time = 0;

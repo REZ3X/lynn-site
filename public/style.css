@@ -28,6 +28,8 @@ h1, h2, h3 { font-family: Georgia, serif; font-weight: 400; line-height: 1.09; l
 .button { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 2.8rem; padding: .65rem 1.01rem; border-radius: 10px; text-decoration: none; font-weight: 650; }
 .primary { background: var(--plum); color: #fff; }
 .primary:hover { background: #4c3155; color: #fff; }
+.secondary { border: 1px solid #c4a9c8; color: var(--plum); }
+.secondary:hover { background: #eee0ee; }
 .arrow { font-size: 1.15rem; line-height: 1; }
 .text-link { font-weight: 650; font-size: .92rem; }
 .release-caption { margin: .7rem 0 0; color: var(--soft); font-size: .83rem; }

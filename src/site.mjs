@@ -4,8 +4,8 @@ import { repository } from './releases.mjs';
 
 export const origin = 'https://lynn.rejaka.id';
 export const pages = {
-  '/': ['Lynn · Entertainment Harness Research Project', 'Meet Lynn, an open-source Windows desktop companion for watching, listening, and chatting.'],
-  '/guide': ['Get started with Lynn', 'Install Lynn, connect ChatGPT, share a window, and try entertainment controls on Windows.'],
+  '/': ['Lynn · Entertainment Harness Research Project', 'Meet Lynn, an open-source desktop companion for watching, listening, and chatting on Windows and Linux.'],
+  '/guide': ['Get started with Lynn', 'Install Lynn on Windows or Linux, connect an AI provider, and try entertainment controls.'],
   '/docs': ['Lynn documentation', 'Account eligibility, screen sharing, local data, and entertainment tool documentation for Lynn.'],
   '/releases': ['Lynn releases and downloads', 'Download Lynn and read the release notes from the official source.'],
 };
@@ -16,9 +16,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
 const links = [['/', 'Home'], ['/guide', 'Guide'], ['/docs', 'Docs'], ['/releases', 'Releases']];
 const date = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
 const icon = '<span class="arrow" aria-hidden="true">↓</span>';
-const download = release => release?.installer
-  ? `<a class="button primary" href="${escape(release.installer)}">Download for Windows ${icon}</a>`
-  : '<a class="button primary" href="/releases">See Windows releases →</a>';
+const download = (url, label, style = 'primary') => `<a class="button ${style}" href="${escape(url)}">${label} ${icon}</a>`;
 const intro = (heading, text) => `<div class="page-intro"><h1>${heading}</h1><p>${text}</p></div>`;
 
 function shell(path, body, preview = false) {
@@ -42,14 +40,23 @@ ${preview ? '<script type="module" src="/assets/avatar.js"></script>' : ''}
 <footer class="frame footer"><a href="/" class="wordmark">Lynn<span>.</span></a><span>An open-source research project by <a href="https://github.com/REZ3X">REZ3X</a></span><a href="${repository}">GitHub ↗</a></footer></body></html>`;
 }
 
-function home(latest) {
+function home(releases) {
+  const windows = releases.find(release => release.installer);
+  const linux = releases.find(release => release.appImage);
+  const downloads = [
+    windows && download(windows.installer, 'Download for Windows'),
+    linux && download(linux.appImage, 'Download Linux AppImage', windows ? 'secondary' : 'primary'),
+  ].filter(Boolean);
+  const versions = windows && linux && windows.version === linux.version
+    ? `Windows and Linux x64 · Version ${escape(windows.version)}`
+    : [windows && `Windows x64 · Version ${escape(windows.version)}`, linux && `Linux x64 · Version ${escape(linux.version)}`].filter(Boolean).join(' / ');
   return `<section class="hero">
     <div class="hero-copy">
       <p class="identity">Entertainment Harness Research Project</p>
       <h1>Stay a little<br>longer<span>.</span></h1>
       <p class="lede">Lynn is a desktop companion for what you’re watching, listening to, or doing next.</p>
-      <div class="hero-actions">${download(latest)}<a class="text-link" href="/guide">Get started</a></div>
-      <p class="release-caption">Windows x64${latest ? ` · Version ${escape(latest.version)}` : ' · Research preview'}</p>
+      <div class="hero-actions">${downloads.join('') || '<a class="button primary" href="/releases">See releases →</a>'}<a class="text-link" href="/guide">Get started</a></div>
+      <p class="release-caption">${versions || 'Research preview'}</p>
     </div>
     <div class="stage" aria-label="Live avatar preview">
       <div class="stage-top"><span class="stage-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>On Lynn’s desk</span></div>
@@ -70,20 +77,20 @@ function home(latest) {
 }
 
 function guide() {
-  return intro('Meet Lynn', 'Get the Windows preview running and try a few things in chat.') + `<div class="reading">
+  return intro('Meet Lynn', 'Get Lynn running and try a few things in chat.') + `<div class="reading">
   <ol class="steps">
-    <li><h2>Install Lynn</h2><p>Open <a href="/releases">Releases</a>, download the x64 setup, and run it. Setup installs Lynn for your user account and offers Microsoft Edge WebView2 if needed.</p></li>
-    <li><h2>Preview or connect</h2><p>Choose <strong>Preview Lynn on desktop</strong> to see her move and react without signing in. When you’re ready, open the tray menu and choose <strong>Sign in to ChatGPT</strong>. AI features use an eligible ChatGPT Plus or Pro account.</p></li>
+    <li><h2>Install Lynn</h2><p>Open <a href="/releases">Releases</a> for the latest downloads.</p><p><strong>Windows x64.</strong> Run the setup executable. It installs Lynn for your user account and offers Microsoft Edge WebView2 if needed.</p><p><strong>Linux x64.</strong> Mark the AppImage executable and open it from an X11-capable desktop. Install <code>libsecret-tools</code> and unlock your desktop keyring to save an AI connection.</p></li>
+    <li><h2>Preview or connect</h2><p>Choose <strong>Preview Lynn on desktop</strong> to see her move and react without signing in. When you’re ready, choose <strong>Connect AI</strong> from the tray. Use an eligible ChatGPT Plus or Pro account or add your own Gemini API key.</p></li>
     <li><h2>Talk to Lynn</h2><p>Click her avatar to open chat. Drag and release her to move her around, or click her speech bubble to respond. Use <strong>Quiet mode</strong> in the tray for a quieter desktop.</p></li>
     <li><h2>Try an entertainment request</h2><p>Ask “What’s playing?”, “Switch to my YouTube tab”, or “Find jazz on Spotify”. Lynn asks which one if several targets match.</p></li>
-    <li><h2>Show her what you’re watching</h2><p>Open <strong>Options → Screen sharing</strong>, select a window or display, and start sharing. Ask “What is this video?” and use <strong>Stop sharing</strong> to end the session.</p></li>
+    <li><h2>Show her what you’re watching on Windows</h2><p>Ask “What’s on my screen?” and choose a window or display. Click <strong>Share and answer</strong> to continue the question. Say <strong>Stop sharing</strong> to end the session. On Linux, attach a screenshot to your message.</p></li>
   </ol><p class="aside"><a href="/docs">Read about accounts, screen sharing, and local data →</a></p></div>`;
 }
 
 function docs() {
-  return intro('Lynn documentation', 'What stays local, what ChatGPT receives, and which controls Lynn can use.') + `<div class="reading docs">
-    <section id="account"><h2>Account and plan</h2><p>Lynn’s AI chat and screen comments use Sign in with ChatGPT and require an eligible Plus or Pro account. Model support and plan limits affect file and image inputs. The preview can show the avatar without sign-in.</p><p><a href="https://developers.openai.com/siwc/quickstart">OpenAI sign-in requirements ↗</a></p></section>
-    <section id="files"><h2>Files and conversation</h2><p>Attach PNG, JPEG, WebP or PDF files, plain text or subtitles. Lynn reads supported short video clips as still frames. Chat and saved notes are stored locally, and messages and attachments you send are processed by ChatGPT.</p></section>
+  return intro('Lynn documentation', 'What stays local, what your AI provider receives, and which controls Lynn can use.') + `<div class="reading docs">
+    <section id="account"><h2>Account and plan</h2><p>Lynn can connect to ChatGPT or Gemini. Sign in with ChatGPT uses an eligible Plus or Pro account. Gemini uses the quota and billing tied to your API key. The desktop preview can show the avatar without either connection.</p><p><a href="https://developers.openai.com/siwc/quickstart">OpenAI sign-in requirements ↗</a> · <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms ↗</a></p></section>
+    <section id="files"><h2>Files and conversation</h2><p>Attach PNG, JPEG, WebP or PDF files, plain text or subtitles. Lynn reads supported short video clips as still frames. Chat and saved notes are stored locally. Your active AI provider processes the messages and attachments you send.</p></section>
     <section id="screen"><h2>Screen sharing</h2><p>Sharing starts when you choose a source in the Windows app. Lynn can use snapshots to answer a question or make a short comment. Quiet mode pauses sharing. The snapshots Lynn takes are kept out of local chat storage.</p></section>
     <section id="tools"><h2>Playback and tabs</h2><p>Lynn can open and search supported entertainment sites, use Windows media sessions, and select browser tabs exposed through Windows accessibility. A browser or player may require further interaction to start playback. Advanced users can connect a local MCP client to Lynn.</p></section>
     <section id="source"><h2>Source and development</h2><p>Build Lynn on Windows with Tauri, Rust, and Node.js. The code is MIT-licensed. The bundled avatar is CC0.</p><p><a href="${repository}/blob/main/docs/architecture.md">Desktop architecture ↗</a> · <a href="${repository}/issues">Report an issue ↗</a> · <a href="/media/avatar-credits.md">Avatar credits</a></p></section>
@@ -104,9 +111,9 @@ function releasesPage(feed) {
   const content = feed.releases.map(release => `<article class="release" id="${escape(release.tag)}">
       <div class="release-meta"><time datetime="${escape(release.date)}">${date.format(release.time)}</time><a href="${escape(release.releaseUrl)}">${escape(release.tag)} on GitHub ↗</a></div>
       <h2>${escape(release.title)}</h2>
-      ${release.installer ? `<div class="release-downloads">${download(release)}
+      ${release.installer ? `<div class="release-downloads">${download(release.installer, 'Download for Windows')}
       ${release.checksum ? `<a class="text-link" href="${escape(release.checksum)}" aria-label="Windows installer SHA-256">SHA-256</a>` : ''}</div>` : ''}
-      ${release.appImage ? `<div class="release-downloads"><a class="button primary" href="${escape(release.appImage)}">Download Linux AppImage ${icon}</a>
+      ${release.appImage ? `<div class="release-downloads">${download(release.appImage, 'Download Linux AppImage')}
       ${release.appImageChecksum ? `<a class="text-link" href="${escape(release.appImageChecksum)}" aria-label="Linux AppImage SHA-256">SHA-256</a>` : ''}</div>` : ''}
       ${!release.installer && !release.appImage ? '<p>No downloads attached to this release.</p>' : ''}
       <div class="notes">${htmlNotes(release.notes)}</div>
@@ -117,8 +124,7 @@ function releasesPage(feed) {
 }
 
 export function render(path, feed = { releases: [] }) {
-  const latest = feed.releases.find(release => release.installer);
-  if (path === '/') return shell(path, home(latest), true);
+  if (path === '/') return shell(path, home(feed.releases), true);
   if (path === '/guide') return shell(path, guide());
   if (path === '/docs') return shell(path, docs());
   if (path === '/releases') return shell(path, releasesPage(feed));
