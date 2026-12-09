@@ -73,6 +73,27 @@ function home(releases) {
     <article><h2>Some company</h2><p>Lynn perches on windows, reacts to you, and occasionally starts the conversation.</p></article>
     <article><h2>Find something to play</h2><p>Ask what’s playing, switch to an entertainment tab, or find a video or track to open.</p></article>
     <article><h2>Share a view</h2><p>Choose a window or display when you want to ask about what you’re watching.</p></article>
+  </section>
+  <section class="desktop-previews" aria-labelledby="desktop-previews-title">
+    <h2 id="desktop-previews-title">Lynn on the desktop</h2>
+    <div class="preview-grid">
+      <figure class="preview-motion">
+        <img src="/media/previews/lynn-screen-edge.png" alt="Lynn grips the right edge of the screen" width="1040" height="624" loading="lazy" decoding="async" data-climb-preview>
+        <figcaption>
+          <strong>Up the screen edge</strong>
+          <p>A choreographed loop showing the pickup and climb motion we’re aiming for.</p>
+          <button type="button" class="preview-play" data-climb-toggle hidden>Play loop</button>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="/media/previews/lynn-perches.png" alt="Lynn sits on the title bar of a Notes window" width="1040" height="624" loading="lazy" decoding="async">
+        <figcaption><strong>A spot to sit</strong><p>Staged preview of window perching. Positioning is still being refined.</p></figcaption>
+      </figure>
+      <figure>
+        <img src="/media/previews/lynn-chats.png" alt="Lynn stands beside her chat drawer with a sample conversation" width="1040" height="624" loading="lazy" decoding="async">
+        <figcaption><strong>A quick chat</strong><p>Staged preview of the chat drawer. The layout may differ in the current build.</p></figcaption>
+      </figure>
+    </div>
   </section>`;
 }
 

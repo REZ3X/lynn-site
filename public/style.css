@@ -56,6 +56,17 @@ h1, h2, h3 { font-family: Georgia, serif; font-weight: 400; line-height: 1.09; l
 .feature-strip { border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; padding: 2.2rem 0 3.6rem; }
 .feature-strip h2 { font-size: 1.58rem; margin: 0 0 .48rem; }
 .feature-strip p { color: var(--soft); margin: 0; font-size: .95rem; max-width: 21rem; }
+.desktop-previews { border-top: 1px solid var(--line); padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(3rem, 6vw, 4.8rem); }
+.desktop-previews h2 { font-size: clamp(2.1rem, 4vw, 3.25rem); margin: 0 0 1.5rem; }
+.preview-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.75rem clamp(1.5rem, 4vw, 3.25rem); align-items: start; }
+.preview-grid figure { margin: 0; }
+.preview-motion { grid-row: span 2; }
+.preview-grid img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--lilac); }
+.preview-grid figcaption { margin-top: .7rem; font-size: .91rem; color: var(--soft); }
+.preview-grid figcaption strong { color: var(--ink); font-weight: 650; }
+.preview-grid figcaption p { margin: .15rem 0 0; }
+.preview-play { min-height: 2.75rem; margin-top: .65rem; padding: .36rem .85rem; border: 1px solid #c4a9c8; border-radius: 10px; background: transparent; color: var(--plum); cursor: pointer; font-weight: 650; }
+.preview-play:hover { background: var(--lilac); }
 .page-intro { margin: 3.5rem 0 2.15rem; border-bottom: 1px solid var(--line); padding-bottom: 1.4rem; }
 .page-intro h1 { margin: 0 0 .68rem; font-size: clamp(3rem, 7vw, 5.35rem); }
 .page-intro p { margin: 0; color: var(--soft); font-size: 1.08rem; }
@@ -81,6 +92,8 @@ h1, h2, h3 { font-family: Georgia, serif; font-weight: 400; line-height: 1.09; l
   .hero h1 { font-size: clamp(3.65rem, 10vw, 6rem); }
   .stage-area { height: 19rem; }
   .feature-strip { gap: 1.25rem; padding-bottom: 2.7rem; }
+  .preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .preview-motion { grid-column: 1 / -1; grid-row: auto; }
 }
 @media (max-width: 490px) {
   .header { min-height: 3.65rem; gap: .6rem; }
@@ -89,6 +102,11 @@ h1, h2, h3 { font-family: Georgia, serif; font-weight: 400; line-height: 1.09; l
   nav a { font-size: .8rem; }
   .hero { padding-top: 2.15rem; }
   .feature-strip { grid-template-columns: 1fr; gap: 1.3rem; }
+  .preview-grid { grid-template-columns: 1fr; }
   .footer { flex-wrap: wrap; gap: .75rem; }
   .footer span { flex: 1; min-width: 9rem; }
+}
+@media (max-width: 360px) {
+  .header { flex-wrap: wrap; padding-block: .75rem; }
+  .header nav { width: 100%; justify-content: space-between; }
 }
