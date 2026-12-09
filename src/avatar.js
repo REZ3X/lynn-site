@@ -153,28 +153,3 @@ if (source) {
   });
   observer.observe(source);
 }
-
-const climbPreview = document.querySelector('[data-climb-preview]');
-const climbToggle = document.querySelector('[data-climb-toggle]');
-if (climbPreview && climbToggle) {
-  const poster = climbPreview.getAttribute('src');
-  const loop = '/media/previews/lynn-screen-edge-loop.gif';
-  const stopLoop = () => {
-    climbPreview.src = poster;
-    climbPreview.alt = 'Lynn grips the right edge of the screen';
-    climbToggle.textContent = 'Play loop';
-  };
-  climbToggle.hidden = false;
-  climbToggle.addEventListener('click', () => {
-    if (climbPreview.getAttribute('src') === loop) {
-      stopLoop();
-      return;
-    }
-    climbPreview.src = loop;
-    climbPreview.alt = 'A cursor lifts Lynn to the right edge of the screen, where she climbs up and back down';
-    climbToggle.textContent = 'Stop loop';
-  });
-  climbPreview.addEventListener('error', () => {
-    if (climbPreview.getAttribute('src') === loop) stopLoop();
-  });
-}

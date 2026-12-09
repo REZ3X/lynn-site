@@ -10,7 +10,7 @@ const contentTypes = {
   '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.png': 'image/png', '.gif': 'image/gif', '.vrm': 'model/gltf-binary', '.md': 'text/plain; charset=utf-8',
 };
-const staticPath = /^\/(?:style\.css|assets\/[a-zA-Z0-9_.-]+\.js|media\/(?:icon\.png|lynn-social\.png|lynn\.vrm|avatar-credits\.md|previews\/lynn-(?:perches\.png|chats\.png|screen-edge\.png|screen-edge-loop\.gif)))$/;
+const staticPath = /^\/(?:style\.css|assets\/[a-zA-Z0-9_.-]+\.js|media\/(?:icon\.png|lynn-social\.png|lynn\.vrm|avatar-credits\.md|previews\/lynn-(?:perches\.png|chats\.png|screen-edge-loop\.gif)))$/;
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.keys(pages).map(path => `<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>`;
 const baselineHeaders = {
   'Content-Security-Policy': "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:",

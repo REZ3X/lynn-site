@@ -78,11 +78,10 @@ function home(releases) {
     <h2 id="desktop-previews-title">Lynn on the desktop</h2>
     <div class="preview-grid">
       <figure class="preview-motion">
-        <img src="/media/previews/lynn-screen-edge.png" alt="Lynn grips the right edge of the screen" width="1040" height="624" loading="lazy" decoding="async" data-climb-preview>
+        <img src="/media/previews/lynn-screen-edge-loop.gif" alt="A cursor lifts Lynn to the right edge of the screen, where she climbs up and back down" width="1040" height="624" loading="lazy" decoding="async">
         <figcaption>
           <strong>Up the screen edge</strong>
           <p>A choreographed loop showing the pickup and climb motion we’re aiming for.</p>
-          <button type="button" class="preview-play" data-climb-toggle hidden>Play loop</button>
         </figcaption>
       </figure>
       <figure>
