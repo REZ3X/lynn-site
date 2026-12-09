@@ -2,6 +2,8 @@
 
 The public site for Lynn, an Entertainment Harness Research Project by REZ3X. It has server-rendered pages for the homepage, setup guide, documentation, and downloads. The interactive homepage avatar loads separately from the text.
 
+Website development is handled by invited collaborators. For Lynn Desktop bug reports, questions, or feedback, use the desktop project. [Report a desktop bug](https://github.com/REZ3X/lynn-desktop/issues/new/choose) · [Lynn Desktop Discussions](https://github.com/REZ3X/lynn-desktop/discussions)
+
 ## Run locally
 
 Use Node.js 24 or later.
