@@ -14,6 +14,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 })[char]);
 const links = [['/', 'Home'], ['/guide', 'Guide'], ['/docs', 'Docs'], ['/releases', 'Releases']];
+const playwrightExtension = 'https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm';
 const date = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
 const icon = '<span class="arrow" aria-hidden="true">↓</span>';
 const download = (url, label, style = 'primary') => `<a class="button ${style}" href="${escape(url)}">${label} ${icon}</a>`;
@@ -57,6 +58,7 @@ function home(releases) {
       <p class="lede">Lynn is a desktop companion for what you’re watching, listening to, or doing next.</p>
       <div class="hero-actions">${downloads.join('') || '<a class="button primary" href="/releases">See releases →</a>'}<a class="text-link" href="/guide">Get started</a></div>
       <p class="release-caption">${versions || 'Research preview'}</p>
+      ${windows?.offlineInstaller ? `<p class="release-caption"><a class="text-link" href="${escape(windows.offlineInstaller)}">Windows offline installer</a></p>` : ''}
     </div>
     <div class="stage" aria-label="Live avatar preview">
       <div class="stage-top"><span class="stage-lights" aria-hidden="true"><i></i><i></i><i></i></span><span>On Lynn’s desk</span></div>
@@ -99,10 +101,11 @@ function home(releases) {
 function guide() {
   return intro('Meet Lynn', 'Get Lynn running and try a few things in chat.') + `<div class="reading">
   <ol class="steps">
-    <li><h2>Install Lynn</h2><p>Open <a href="/releases">Releases</a> for the latest downloads.</p><p><strong>Windows x64.</strong> Run the setup executable. It installs Lynn for your user account and offers Microsoft Edge WebView2 if needed.</p><p><strong>Linux x64.</strong> Mark the AppImage executable and open it from an X11-capable desktop. Install <code>libsecret-tools</code> and unlock your desktop keyring to save an AI connection.</p></li>
+    <li><h2>Install Lynn</h2><p>Open <a href="/releases">Releases</a> for the latest downloads.</p><p><strong>Windows x64.</strong> The standard installer downloads WebView2 if it’s missing. Use the offline installer if setup needs to run without internet.</p><p><strong>Linux x64.</strong> Mark the AppImage executable and open it from an X11-capable desktop. Install <code>libsecret-tools</code> and unlock your desktop keyring to save an AI connection.</p></li>
     <li><h2>Preview or connect</h2><p>Choose <strong>Preview Lynn on desktop</strong> to see her move and react without signing in. When you’re ready, choose <strong>Connect AI</strong> from the tray. Use an eligible ChatGPT Plus or Pro account, or create a Gemini authorization key in Google AI Studio and paste it into Lynn. If ChatGPT says your plan is ineligible, you can still connect Gemini.</p></li>
     <li><h2>Talk to Lynn</h2><p>Click her avatar to open chat. Drag and release her to move her around, or click her speech bubble to respond. Use <strong>Quiet mode</strong> in the tray for a quieter desktop.</p><p>When your active AI runs out of usage, Lynn tells you in chat, even if you send only an attachment. Check ChatGPT’s Usage settings or your Gemini API quota, or switch to another connected provider under <strong>Options → Active AI</strong>.</p></li>
     <li><h2>Try an entertainment request</h2><p>Ask “What’s playing?”, “Switch to my YouTube tab”, or “Find jazz on Spotify”. Lynn asks which one if several targets match.</p></li>
+    <li id="browser"><h2>Connect your browser</h2><p>The optional Playwright pilot lets Lynn search YouTube, switch tabs, and check playback in Chrome or Edge. Install the extension in the profile you want to use, follow Lynn’s local Playwright setup, and approve the tabs you want her to control.</p><p><a href="${playwrightExtension}">Install the Playwright extension ↗</a> · <a href="${repository}/blob/main/docs/playwright-browser.md">Set up browser control ↗</a></p></li>
     <li><h2>Show her what you’re watching on Windows</h2><p>Ask “What’s on my screen?” and choose a window or display. Click <strong>Share and answer</strong> to continue the question. Say <strong>Stop sharing</strong> to end the session. On Linux, attach a screenshot to your message.</p></li>
   </ol><p class="aside"><a href="/docs">Read about accounts, screen sharing, and local data →</a></p></div>`;
 }
@@ -112,7 +115,7 @@ function docs() {
     <section id="account"><h2>Account and plan</h2><p>Lynn can connect to ChatGPT or Gemini. Sign in with ChatGPT uses an eligible Plus or Pro account. Gemini uses your Google AI Studio project’s quota and billing. Use an authorization key, or a standard key restricted to the Gemini API while Google accepts it. If a provider reports a usage limit, Lynn explains it in chat when you send text or a file. The desktop preview can show the avatar without either connection.</p><p><a href="https://developers.openai.com/siwc/quickstart">OpenAI sign-in requirements ↗</a> · <a href="https://ai.google.dev/gemini-api/docs/api-key">Gemini API keys ↗</a> · <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms ↗</a></p></section>
     <section id="files"><h2>Files and conversation</h2><p>Attach PNG, JPEG, WebP or PDF files, plain text or subtitles. Lynn reads supported short video clips as still frames. Chat and saved notes are stored locally. Your active AI provider processes the messages and attachments you send.</p></section>
     <section id="screen"><h2>Screen sharing</h2><p>Sharing starts when you choose a source in the Windows app. Lynn can use snapshots to answer a question or make a short comment. Quiet mode pauses sharing. The snapshots Lynn takes are kept out of local chat storage.</p></section>
-    <section id="tools"><h2>Playback and tabs</h2><p>Lynn can open and search supported entertainment sites, use Windows media sessions, and select browser tabs exposed through Windows accessibility. A browser or player may require further interaction to start playback. Advanced users can connect a local MCP client to Lynn.</p></section>
+    <section id="tools"><h2>Playback and tabs</h2><p>Lynn can open and search supported entertainment sites, use Windows media sessions, and select browser tabs exposed through Windows accessibility. The optional Playwright pilot works with approved YouTube tabs in your existing Chrome or Edge session.</p><p><a href="/guide#browser">Connect Playwright to your browser</a></p></section>
     <section id="source"><h2>Source and development</h2><p>Build Lynn on Windows with Tauri, Rust, and Node.js. The code is MIT-licensed. The bundled avatar is CC0.</p><p><a href="${repository}/blob/main/docs/architecture.md">Desktop architecture ↗</a> · <a href="${repository}/issues">Report an issue ↗</a> · <a href="/media/avatar-credits.md">Avatar credits</a></p></section>
   </div>`;
 }
@@ -135,7 +138,9 @@ function releasesPage(feed) {
       ${release.checksum ? `<a class="text-link" href="${escape(release.checksum)}" aria-label="Windows installer SHA-256">SHA-256</a>` : ''}</div>` : ''}
       ${release.appImage ? `<div class="release-downloads">${download(release.appImage, 'Download Linux AppImage')}
       ${release.appImageChecksum ? `<a class="text-link" href="${escape(release.appImageChecksum)}" aria-label="Linux AppImage SHA-256">SHA-256</a>` : ''}</div>` : ''}
-      ${!release.installer && !release.appImage ? '<p>No downloads attached to this release.</p>' : ''}
+      ${release.offlineInstaller ? `<div class="release-downloads"><a class="text-link" href="${escape(release.offlineInstaller)}">Windows offline installer ↓</a>
+      ${release.offlineChecksum ? `<a class="text-link" href="${escape(release.offlineChecksum)}" aria-label="Windows offline installer SHA-256">SHA-256</a>` : ''}</div>` : ''}
+      ${!release.installer && !release.appImage && !release.offlineInstaller ? '<p>No downloads attached to this release.</p>' : ''}
       <div class="notes">${htmlNotes(release.notes)}</div>
     </article>`).join('');
   return intro('Releases', 'Downloads and release notes from the official Lynn desktop repository.') +

@@ -61,3 +61,16 @@ test('loads new release content after cache expiry without rebuilding', async ()
   assert.equal(stale.stale, true);
   assert.equal(stale.releases[0].title, 'New release notes');
 });
+
+test('offers the offline installer separately and only from the matching release', () => {
+  const name = 'Lynn-0.1.18-windows-x64-offline-setup.exe';
+  const url = `${root}/download/${tag}/${name}`;
+  const offline = { state: 'uploaded', name, browser_download_url: url };
+  const checksum = { ...offline, name: `${name}.sha256`, browser_download_url: `${url}.sha256` };
+  const [release] = readReleases([{ ...official, assets: [...official.assets, offline, checksum] }]);
+  assert.match(render('/', { releases: [release] }), /Windows offline installer/);
+  assert.ok(render('/releases', { releases: [release] }).includes(`href="${url}.sha256"`));
+  assert.equal(readReleases([{ ...official, assets: [{ ...offline, browser_download_url: url.replace(tag, 'v0.1.19') }] }])[0].offlineInstaller, null);
+  assert.doesNotMatch(render('/', { releases: readReleases([official]) }), /Windows offline installer/);
+  assert.match(render('/guide'), /Playwright extension/);
+});

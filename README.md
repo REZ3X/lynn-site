@@ -19,7 +19,7 @@ The server binds to `127.0.0.1:8472` by default. Set `PORT` for a different loca
 
 ## How releases stay current
 
-Both the homepage and Releases page read published versions from the public [lynn-desktop release API](https://api.github.com/repos/REZ3X/lynn-desktop/releases). The server refreshes the short cache after three minutes on the next visit. It keeps its last verified list during a temporary GitHub outage. Downloads link straight to matching Windows x64 setup assets on the desktop repository. Drafts and assets from other repositories are excluded. Release publishing needs no site redeploy.
+Both the homepage and Releases page read published versions from the public [lynn-desktop release API](https://api.github.com/repos/REZ3X/lynn-desktop/releases). The server refreshes the short cache after three minutes on the next visit. It keeps its last verified list during a temporary GitHub outage. Downloads link to the matching Windows x64 standard and offline installers and Linux x64 AppImage. Drafts and assets from other repositories are excluded. Release publishing needs no site redeploy.
 
 ## Model and license
 
