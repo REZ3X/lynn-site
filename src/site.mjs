@@ -32,10 +32,10 @@ function shell(path, body, preview = false) {
 <meta property="og:image:alt" content="Lynn’s cat-eared avatar beside the Lynn wordmark and project name">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${origin}/media/lynn-social.png">
 <meta property="og:url" content="${origin}${path}"><meta name="theme-color" content="#f8f2f7">
-<link rel="icon" href="/media/icon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/media/icon.png?v=0.2.0" type="image/png" sizes="64x64"><link rel="stylesheet" href="/style.css">
 ${preview ? '<script type="module" src="/assets/avatar.js"></script>' : ''}
 </head><body><a class="skip" href="#main">Skip to content</a>
-<header class="masthead"><div class="frame header"><a class="wordmark" href="/" aria-label="Lynn home"><img class="brand-icon" src="/media/icon.png" width="28" height="28" alt="">Lynn<span>.</span></a>
+<header class="masthead"><div class="frame header"><a class="wordmark" href="/" aria-label="Lynn home"><img class="brand-icon" src="/media/icon.png?v=0.2.0" width="28" height="28" alt="">Lynn<span>.</span></a>
 <nav aria-label="Main navigation">${links.map(([href, label]) => `<a href="${href}" ${path === href ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav></div></header>
 <main id="main" class="frame">${body}</main>
 <footer class="frame footer"><a href="/" class="wordmark">Lynn<span>.</span></a><span>An open-source research project by <a href="https://github.com/REZ3X">REZ3X</a></span><a href="${repository}">GitHub ↗</a></footer></body></html>`;
@@ -73,7 +73,7 @@ function home(releases) {
   </section>
   <section class="feature-strip" aria-label="What Lynn does">
     <article><h2>Some company</h2><p>Lynn perches on windows, reacts to you, and occasionally starts the conversation.</p></article>
-    <article><h2>Find something to play</h2><p>Ask what’s playing, switch to an entertainment tab, or find a video or track to open.</p></article>
+    <article><h2>Work through a task</h2><p>Use Task mode to give Lynn a goal, follow her plan, and approve actions in your desktop or browser.</p></article>
     <article><h2>Share a view</h2><p>Choose a window or display when you want to ask about what you’re watching.</p></article>
   </section>
   <section class="desktop-previews" aria-labelledby="desktop-previews-title">
@@ -104,6 +104,7 @@ function guide() {
     <li><h2>Install Lynn</h2><p>Open <a href="/releases">Releases</a> for the latest downloads.</p><p><strong>Windows x64.</strong> The standard installer downloads WebView2 if it’s missing. Use the offline installer if setup needs to run without internet.</p><p><strong>Linux x64.</strong> Mark the AppImage executable and open it from an X11-capable desktop. Install <code>libsecret-tools</code> and unlock your desktop keyring to save an AI connection.</p></li>
     <li><h2>Preview or connect</h2><p>Choose <strong>Preview Lynn on desktop</strong> to see her move and react without signing in. When you’re ready, choose <strong>Connect AI</strong> from the tray. Use an eligible ChatGPT Plus or Pro account, or create a Gemini authorization key in Google AI Studio and paste it into Lynn. If ChatGPT says your plan is ineligible, you can still connect Gemini.</p></li>
     <li><h2>Talk to Lynn</h2><p>Click her avatar to open chat. Drag and release her to move her around, or click her speech bubble to respond. Use <strong>Quiet mode</strong> in the tray for a quieter desktop.</p><p>When your active AI runs out of usage, Lynn tells you in chat, even if you send only an attachment. Check ChatGPT’s Usage settings or your Gemini API quota, or switch to another connected provider under <strong>Options → Active AI</strong>.</p></li>
+    <li><h2>Give Lynn a task</h2><p>In v0.2.0, choose <strong>Task</strong> in chat and describe what you want to accomplish. Lynn can plan several steps and use available tools. Approve each requested action, follow progress, or choose Pause or Stop. Browser search and playback require the optional Playwright connection below. <a href="https://github.com/REZ3X/lynn-desktop/blob/v0.2.0/docs/agent-tasks.md">Task mode guide.</a></p><figure class="task-preview"><img src="/media/previews/lynn-tasks.png" alt="Lynn’s task card with a completed step and a pending application approval" width="328" height="360" loading="lazy"><figcaption>Task interface with a demonstration goal.</figcaption></figure></li>
     <li><h2>Try an entertainment request</h2><p>Ask “What’s playing?”, “Switch to my YouTube tab”, or “Find jazz on Spotify”. Lynn asks which one if several targets match.</p></li>
     <li id="browser"><h2>Connect your browser</h2><p>The optional Playwright pilot lets Lynn search YouTube, switch tabs, and check playback in Chrome or Edge. Install the extension in the profile you want to use, follow Lynn’s local Playwright setup, and approve the tabs you want her to control.</p><p><a href="${playwrightExtension}">Install the Playwright extension ↗</a> · <a href="${repository}/blob/main/docs/playwright-browser.md">Set up browser control ↗</a></p></li>
     <li><h2>Show her what you’re watching on Windows</h2><p>Ask “What’s on my screen?” and choose a window or display. Click <strong>Share and answer</strong> to continue the question. Say <strong>Stop sharing</strong> to end the session. On Linux, attach a screenshot to your message.</p></li>

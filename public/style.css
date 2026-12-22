@@ -108,3 +108,7 @@ h1, h2, h3 { font-family: Georgia, serif; font-weight: 400; line-height: 1.09; l
   .header { flex-wrap: wrap; padding-block: .75rem; }
   .header nav { width: 100%; justify-content: space-between; }
 }
+
+.task-preview { margin: 1rem 0; }
+.task-preview img { width: min(100%, 328px); height: auto; display: block; }
+.task-preview figcaption { margin-top: .4rem; font-size: .85rem; color: var(--muted, #66546b); }

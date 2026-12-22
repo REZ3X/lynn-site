@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readReleases, releaseFeed } from './releases.mjs';
 import { render } from './site.mjs';
+import { siteServer } from '../server.mjs';
 
 const root = 'https://github.com/REZ3X/lynn-desktop/releases';
 const tag = 'v0.1.18';
@@ -73,4 +74,30 @@ test('offers the offline installer separately and only from the matching release
   assert.equal(readReleases([{ ...official, assets: [{ ...offline, browser_download_url: url.replace(tag, 'v0.1.19') }] }])[0].offlineInstaller, null);
   assert.doesNotMatch(render('/', { releases: readReleases([official]) }), /Windows offline installer/);
   assert.match(render('/guide'), /Playwright extension/);
+});
+
+test('header and browser favicon use the same versioned Lynn character artwork', async t => {
+  const server = siteServer({ getReleases: async () => ({ releases: [] }) });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const url = `http://127.0.0.1:${server.address().port}`;
+  for (const path of ['/', '/guide', '/docs', '/releases']) {
+    const html = await (await fetch(url + path)).text();
+    assert.match(html, /rel="icon" href="\/media\/icon\.png\?v=0\.2\.0"/);
+    assert.match(html, /class="brand-icon" src="\/media\/icon\.png\?v=0\.2\.0"/);
+  }
+  const fallback = await fetch(url + '/favicon.ico', { redirect: 'manual' });
+  assert.equal(fallback.status, 302);
+  assert.equal(fallback.headers.get('location'), '/media/icon.png?v=0.2.0');
+  const icon = await fetch(url + fallback.headers.get('location'));
+  assert.equal(icon.headers.get('content-type'), 'image/png');
+  const data = Buffer.from(await icon.arrayBuffer());
+  assert.equal(data.readUInt32BE(16), 64);
+  assert.equal(data.readUInt32BE(20), 64);
+  assert.ok(data.length > 1000);
+  const guide = await (await fetch(url + '/guide')).text();
+  assert.match(guide, /\/media\/previews\/lynn-tasks\.png/);
+  const preview = await fetch(url + '/media/previews/lynn-tasks.png');
+  assert.equal(preview.status, 200);
+  assert.equal(preview.headers.get('content-type'), 'image/png');
 });
