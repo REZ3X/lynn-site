@@ -96,8 +96,22 @@ test('header and browser favicon use the same versioned Lynn character artwork',
   assert.equal(data.readUInt32BE(20), 64);
   assert.ok(data.length > 1000);
   const guide = await (await fetch(url + '/guide')).text();
-  assert.match(guide, /\/media\/previews\/lynn-tasks\.png/);
+  assert.doesNotMatch(guide, /Give Lynn a task/);
   const preview = await fetch(url + '/media/previews/lynn-tasks.png');
   assert.equal(preview.status, 200);
   assert.equal(preview.headers.get('content-type'), 'image/png');
+});
+
+test('task guide and homepage feature appear only for a published 0.2.x desktop release', () => {
+  const testTag = 'v0.2.0';
+  const version = testTag.slice(1);
+  const names = [`Lynn-${version}-windows-x64-setup.exe`, `Lynn-${version}-linux-x64.AppImage`];
+  const release = {...official, tag_name: testTag, html_url: `${root}/tag/${testTag}`,
+    assets: names.map(name => ({state: 'uploaded', name, browser_download_url: `${root}/download/${testTag}/${name}`}))};
+  const feed = {releases: readReleases([release])};
+  assert.match(render('/guide', feed), /Give Lynn a task/);
+  assert.match(render('/guide', feed), /lynn-tasks\.png/);
+  assert.match(render('/', feed), /Work through a task/);
+  assert.doesNotMatch(render('/guide', {releases: readReleases([official])}), /Give Lynn a task/);
+  assert.doesNotMatch(render('/guide', {releases: readReleases([{...release, prerelease: true}])}), /Give Lynn a task/);
 });

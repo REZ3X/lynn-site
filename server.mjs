@@ -50,7 +50,7 @@ export function siteServer({ getReleases = releaseFeed() } = {}) {
         }
       }
       if (!Object.hasOwn(pages, path)) return send(404, render('/404'), 'text/html; charset=utf-8');
-      const feed = path === '/' || path === '/releases' ? await getReleases() : { releases: [] };
+      const feed = ['/', '/guide', '/releases'].includes(path) ? await getReleases() : { releases: [] };
       return send(200, render(path, feed), 'text/html; charset=utf-8', 'public, max-age=45, stale-while-revalidate=60');
     } catch {
       if (!res.headersSent) send(500, 'The page is temporarily unavailable.', 'text/plain');
