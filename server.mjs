@@ -10,7 +10,7 @@ const contentTypes = {
   '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.png': 'image/png', '.gif': 'image/gif', '.vrm': 'model/gltf-binary', '.md': 'text/plain; charset=utf-8',
 };
-const staticPath = /^\/(?:style\.css|assets\/[a-zA-Z0-9_.-]+\.js|media\/(?:icon\.png|lynn-social\.png|lynn\.vrm|avatar-credits\.md|previews\/lynn-(?:perches\.png|chats\.png|tasks\.png|screen-edge-loop\.gif)))$/;
+const staticPath = /^\/(?:style\.css|assets\/[a-zA-Z0-9_.-]+\.js|media\/(?:icon\.png|lynn-social\.png|lynn\.vrm|avatar-credits\.md|previews\/lynn-(?:perches\.png|chats\.png|tasks\.png|desktop-v0\.2\.1\.png|screen-edge-loop\.gif)))$/;
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.keys(pages).map(path => `<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>`;
 const baselineHeaders = {
   'Content-Security-Policy': "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:",
@@ -50,7 +50,7 @@ export function siteServer({ getReleases = releaseFeed() } = {}) {
         }
       }
       if (!Object.hasOwn(pages, path)) return send(404, render('/404'), 'text/html; charset=utf-8');
-      const feed = ['/', '/guide', '/releases'].includes(path) ? await getReleases() : { releases: [] };
+      const feed = ['/', '/guide', '/docs', '/releases'].includes(path) ? await getReleases() : { releases: [] };
       return send(200, render(path, feed), 'text/html; charset=utf-8', 'public, max-age=45, stale-while-revalidate=60');
     } catch {
       if (!res.headersSent) send(500, 'The page is temporarily unavailable.', 'text/plain');

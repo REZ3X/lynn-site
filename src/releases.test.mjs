@@ -100,6 +100,12 @@ test('header and browser favicon use the same versioned Lynn character artwork',
   const preview = await fetch(url + '/media/previews/lynn-tasks.png');
   assert.equal(preview.status, 200);
   assert.equal(preview.headers.get('content-type'), 'image/png');
+  const catalog = await fetch(url + '/media/previews/lynn-desktop-v0.2.1.png');
+  assert.equal(catalog.status, 200);
+  assert.equal(catalog.headers.get('content-type'), 'image/png');
+  const screenshot = Buffer.from(await catalog.arrayBuffer());
+  assert.equal(screenshot.readUInt32BE(16), 1280);
+  assert.equal(screenshot.readUInt32BE(20), 800);
 });
 
 test('task guide and homepage feature appear only for a published 0.2.x desktop release', () => {
