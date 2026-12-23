@@ -41,10 +41,10 @@ ${preview ? '<script type="module" src="/assets/avatar.js"></script>' : ''}
 <footer class="frame footer"><a href="/" class="wordmark">Lynn<span>.</span></a><span>An open-source research project by <a href="https://github.com/REZ3X">REZ3X</a></span><a href="${repository}">GitHub ↗</a></footer></body></html>`;
 }
 
-function taskReleaseAvailable(releases) {
+function taskReleaseAvailable(releases, patch = 0) {
   return releases.some(release => {
-    const [major, minor] = release.version.split('.').map(Number);
-    return !release.preview && (major > 0 || major === 0 && minor >= 2)
+    const [major, minor, revision] = release.version.split('.').map(Number);
+    return !release.preview && (major > 0 || major === 0 && (minor > 2 || minor === 2 && revision >= patch))
       && Boolean(release.installer && release.appImage);
   });
 }
@@ -114,19 +114,21 @@ function guide(releases) {
     <li><h2>Install Lynn</h2><p>Open <a href="/releases">Releases</a> for the latest downloads.</p><p><strong>Windows x64.</strong> The standard installer downloads WebView2 if it’s missing. Use the offline installer if setup needs to run without internet.</p><p><strong>Linux x64.</strong> Mark the AppImage executable and open it from an X11-capable desktop. Install <code>libsecret-tools</code> and unlock your desktop keyring to save an AI connection.</p></li>
     <li><h2>Preview or connect</h2><p>Choose <strong>Preview Lynn on desktop</strong> to see her move and react without signing in. When you’re ready, choose <strong>Connect AI</strong> from the tray. Use an eligible ChatGPT Plus or Pro account, or create a Gemini authorization key in Google AI Studio and paste it into Lynn. If ChatGPT says your plan is ineligible, you can still connect Gemini.</p></li>
     <li><h2>Talk to Lynn</h2><p>Click her avatar to open chat. Drag and release her to move her around, or click her speech bubble to respond. Use <strong>Quiet mode</strong> in the tray for a quieter desktop.</p><p>When your active AI runs out of usage, Lynn tells you in chat, even if you send only an attachment. Check ChatGPT’s Usage settings or your Gemini API quota, or switch to another connected provider under <strong>Options → Active AI</strong>.</p></li>
-    ${taskReleaseAvailable(releases) ? `<li><h2>Give Lynn a task</h2><p>In v0.2.0, choose <strong>Task</strong> in chat and describe what you want to accomplish. Lynn can plan several steps and use available tools. Approve each requested action, follow progress, or choose Pause or Stop. Browser search and playback require the optional Playwright connection below. <a href="https://github.com/REZ3X/lynn-desktop/blob/v0.2.0/docs/agent-tasks.md">Task mode guide.</a></p><figure class="task-preview"><img src="/media/previews/lynn-tasks.png" alt="Lynn’s task card with a completed step and a pending application approval" width="328" height="360" loading="lazy"><figcaption>Task interface with a demonstration goal.</figcaption></figure></li>` : ''}
+    ${taskReleaseAvailable(releases) ? `<li><h2>Give Lynn a task</h2><p>Choose <strong>Task</strong> in chat and describe what you want to accomplish. Lynn can plan several steps and use available tools. Approve each requested action, follow progress, or choose Pause or Stop. ${taskReleaseAvailable(releases, 1) ? 'Ask Lynn to read or interact with approved browser controls, type into native applications, and manage windows. You can allow repeated reads of an exact target for five minutes.' : 'Browser search and playback require the optional Playwright connection below.'} <a href="${repository}/blob/${taskReleaseAvailable(releases, 1) ? 'v0.2.1' : 'v0.2.0'}/docs/agent-tasks.md">Task mode guide.</a></p><figure class="task-preview"><img src="/media/previews/lynn-tasks.png" alt="Lynn’s task card with a completed step and a pending application approval" width="328" height="360" loading="lazy"><figcaption>Task interface with a demonstration goal.</figcaption></figure></li>` : ''}
     <li><h2>Try an entertainment request</h2><p>Ask “What’s playing?”, “Switch to my YouTube tab”, or “Find jazz on Spotify”. Lynn asks which one if several targets match.</p></li>
-    <li id="browser"><h2>Connect your browser</h2><p>The optional Playwright pilot lets Lynn search YouTube, switch tabs, and check playback in Chrome or Edge. Install the extension in the profile you want to use, follow Lynn’s local Playwright setup, and approve the tabs you want her to control.</p><p><a href="${playwrightExtension}">Install the Playwright extension ↗</a> · <a href="${repository}/blob/main/docs/playwright-browser.md">Set up browser control ↗</a></p></li>
+    <li id="browser"><h2>Connect your browser</h2><p>${taskReleaseAvailable(releases, 1) ? 'The optional Playwright connection lets Lynn navigate, inspect and interact with approved browser tabs, as well as search YouTube and check playback.' : 'The optional Playwright pilot lets Lynn search YouTube, switch tabs, and check playback in Chrome or Edge.'} Install the extension in the profile you want to use, follow Lynn’s local Playwright setup, and approve the tabs you want her to control.</p><p><a href="${playwrightExtension}">Install the Playwright extension ↗</a> · <a href="${repository}/blob/main/docs/playwright-browser.md">Set up browser control ↗</a></p></li>
+    ${taskReleaseAvailable(releases, 1) ? '<li id="report"><h2>Report an issue</h2><p>Choose <strong>Report an issue</strong> from Lynn’s tray. Describe what happened, optionally attach screenshots or short screen recordings, and review the public report before submitting. Lynn returns a link to the GitHub issue. Reporting needs an internet connection and is available while signed out.</p></li>' : ''}
     <li><h2>Show her what you’re watching on Windows</h2><p>Ask “What’s on my screen?” and choose a window or display. Click <strong>Share and answer</strong> to continue the question. Say <strong>Stop sharing</strong> to end the session. On Linux, attach a screenshot to your message.</p></li>
   </ol><p class="aside"><a href="/docs">Read about accounts, screen sharing, and local data →</a></p></div>`;
 }
 
-function docs() {
+function docs(releases) {
   return intro('Lynn documentation', 'What stays local, what your AI provider receives, and which controls Lynn can use.') + `<div class="reading docs">
     <section id="account"><h2>Account and plan</h2><p>Lynn can connect to ChatGPT or Gemini. Sign in with ChatGPT uses an eligible Plus or Pro account. Gemini uses your Google AI Studio project’s quota and billing. Use an authorization key, or a standard key restricted to the Gemini API while Google accepts it. If a provider reports a usage limit, Lynn explains it in chat when you send text or a file. The desktop preview can show the avatar without either connection.</p><p><a href="https://developers.openai.com/siwc/quickstart">OpenAI sign-in requirements ↗</a> · <a href="https://ai.google.dev/gemini-api/docs/api-key">Gemini API keys ↗</a> · <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms ↗</a></p></section>
     <section id="files"><h2>Files and conversation</h2><p>Attach PNG, JPEG, WebP or PDF files, plain text or subtitles. Lynn reads supported short video clips as still frames. Chat and saved notes are stored locally. Your active AI provider processes the messages and attachments you send.</p></section>
     <section id="screen"><h2>Screen sharing</h2><p>Sharing starts when you choose a source in the Windows app. Lynn can use snapshots to answer a question or make a short comment. Quiet mode pauses sharing. The snapshots Lynn takes are kept out of local chat storage.</p></section>
     <section id="tools"><h2>Playback and tabs</h2><p>Lynn can open and search supported entertainment sites, use Windows media sessions, and select browser tabs exposed through Windows accessibility. The optional Playwright pilot works with approved YouTube tabs in your existing Chrome or Edge session.</p><p><a href="/guide#browser">Connect Playwright to your browser</a></p></section>
+    ${taskReleaseAvailable(releases, 1) ? '<section id="reporting"><h2>Issue reporting</h2><p>Reports submitted from Lynn’s tray are published to the project’s public GitHub issue tracker through Lynn Grow. You choose which content and attachments to send. Keep passwords, API keys, private chats and personal information out of public reports.</p><p><a href="/guide#report">How to report an issue</a></p></section>' : ''}
     <section id="source"><h2>Source and development</h2><p>Build Lynn on Windows with Tauri, Rust, and Node.js. The code is MIT-licensed. The bundled avatar is CC0.</p><p><a href="${repository}/blob/main/docs/architecture.md">Desktop architecture ↗</a> · <a href="${repository}/issues">Report an issue ↗</a> · <a href="/media/avatar-credits.md">Avatar credits</a></p></section>
   </div>`;
 }
@@ -162,7 +164,7 @@ function releasesPage(feed) {
 export function render(path, feed = { releases: [] }) {
   if (path === '/') return shell(path, home(feed.releases), true);
   if (path === '/guide') return shell(path, guide(feed.releases));
-  if (path === '/docs') return shell(path, docs());
+  if (path === '/docs') return shell(path, docs(feed.releases));
   if (path === '/releases') return shell(path, releasesPage(feed));
   return shell(path, intro('Page not found', 'Return to <a href="/">Lynn’s home page</a>.'));
 }

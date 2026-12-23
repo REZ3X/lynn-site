@@ -115,3 +115,18 @@ test('task guide and homepage feature appear only for a published 0.2.x desktop 
   assert.doesNotMatch(render('/guide', {releases: readReleases([official])}), /Give Lynn a task/);
   assert.doesNotMatch(render('/guide', {releases: readReleases([{...release, prerelease: true}])}), /Give Lynn a task/);
 });
+
+test('exposes issue reporting and expanded controls only with a complete published 0.2.1 release', () => {
+  function release(version, preview = false) {
+    const tag = 'v' + version;
+    const names = ['Lynn-' + version + '-windows-x64-setup.exe', 'Lynn-' + version + '-linux-x64.AppImage'];
+    return {...official, tag_name: tag, html_url: root + '/tag/' + tag, prerelease: preview,
+      assets: names.map(name => ({state:'uploaded',name,browser_download_url:root + '/download/' + tag + '/' + name}))};
+  }
+  const renderGuide = records => render('/guide', {releases:readReleases(records)});
+  assert.doesNotMatch(renderGuide([release('0.2.0')]), /Choose <strong>Report an issue/);
+  assert.doesNotMatch(renderGuide([release('0.2.1',true)]), /Choose <strong>Report an issue/);
+  assert.match(renderGuide([release('0.2.1')]), /Choose <strong>Report an issue/);
+  assert.ok(renderGuide([release('0.2.1')]).includes('blob/v0.2.1/docs/agent-tasks.md'));
+  assert.match(render('/docs', {releases:readReleases([release('0.2.1')])}), /id="reporting"/);
+});
