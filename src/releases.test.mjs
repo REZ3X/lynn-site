@@ -136,3 +136,32 @@ test('exposes issue reporting and expanded controls only with a complete publish
   assert.ok(renderGuide([release('0.2.1')]).includes('blob/v0.2.1/docs/agent-tasks.md'));
   assert.match(render('/docs', {releases:readReleases([release('0.2.1')])}), /id="reporting"/);
 });
+
+test('explains Chibi Lynn when all three packages are available in a stable 0.2.2 release', () => {
+  function releaseFor(version) {
+    const tag = `v${version}`;
+    const names = [
+      `Lynn-${version}-windows-x64-setup.exe`,
+      `Lynn-${version}-windows-x64-offline-setup.exe`,
+      `Lynn-${version}-linux-x64.AppImage`,
+    ];
+    return {...official, tag_name: tag, html_url: `${root}/tag/${tag}`,
+      assets: names.map(name => ({state: 'uploaded', name, browser_download_url: `${root}/download/${tag}/${name}`}))};
+  }
+  const release = releaseFor('0.2.2');
+  const published = {releases: readReleases([release])};
+  assert.match(render('/', published), /href="\/guide#chibi-lynn"/);
+  assert.match(render('/guide', published), /id="chibi-lynn"/);
+  assert.match(render('/guide', published), /blob\/v0\.2\.2\/docs\/agent-tasks\.md/);
+
+  for (const record of [
+    {...release, prerelease: true},
+    {...release, draft: true},
+    {...release, assets: release.assets.filter(asset => !asset.name.includes('offline'))},
+    releaseFor('0.2.1'),
+  ]) {
+    const feed = {releases: readReleases([record])};
+    assert.doesNotMatch(render('/', feed), /href="\/guide#chibi-lynn"/);
+    assert.doesNotMatch(render('/guide', feed), /id="chibi-lynn"/);
+  }
+});

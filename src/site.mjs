@@ -49,6 +49,10 @@ function taskReleaseAvailable(releases, patch = 0) {
   });
 }
 
+function chibiReleaseAvailable(releases) {
+  return taskReleaseAvailable(releases.filter(release => release.offlineInstaller), 2);
+}
+
 function home(releases) {
   const windows = releases.find(release => release.installer);
   const linux = releases.find(release => release.appImage);
@@ -82,7 +86,7 @@ function home(releases) {
   <section class="feature-strip" aria-label="What Lynn does">
     <article><h2>Some company</h2><p>Lynn perches on windows, reacts to you, and occasionally starts the conversation.</p></article>
     ${taskReleaseAvailable(releases)
-      ? '<article><h2>Work through a task</h2><p>Use Task mode to give Lynn a goal, follow her plan, and approve actions in your desktop or browser.</p></article>'
+      ? `<article><h2>Work through a task</h2><p>Use Task mode to give Lynn a goal, follow her plan, and approve actions in your desktop or browser.${chibiReleaseAvailable(releases) ? ' Up to two <a href="/guide#chibi-lynn">Chibi Lynn helpers</a> can investigate parts of the task in parallel.' : ''}</p></article>`
       : '<article><h2>Find something to play</h2><p>Ask what’s playing, switch to an entertainment tab, or find a video or track to open.</p></article>'}
     <article><h2>Share a view</h2><p>Choose a window or display when you want to ask about what you’re watching.</p></article>
   </section>
@@ -109,12 +113,15 @@ function home(releases) {
 }
 
 function guide(releases) {
+  const showChibi = chibiReleaseAvailable(releases);
+  const taskGuideTag = showChibi ? 'v0.2.2' : taskReleaseAvailable(releases, 1) ? 'v0.2.1' : 'v0.2.0';
   return intro('Meet Lynn', 'Get Lynn running and try a few things in chat.') + `<div class="reading">
   <ol class="steps">
     <li><h2>Install Lynn</h2><p>Open <a href="/releases">Releases</a> for the latest downloads.</p><p><strong>Windows x64.</strong> The standard installer downloads WebView2 if it’s missing. Use the offline installer if setup needs to run without internet.</p><p><strong>Linux x64.</strong> Mark the AppImage executable and open it from an X11-capable desktop. Install <code>libsecret-tools</code> and unlock your desktop keyring to save an AI connection.</p></li>
     <li><h2>Preview or connect</h2><p>Choose <strong>Preview Lynn on desktop</strong> to see her move and react without signing in. When you’re ready, choose <strong>Connect AI</strong> from the tray. Use an eligible ChatGPT Plus or Pro account, or create a Gemini authorization key in Google AI Studio and paste it into Lynn. If ChatGPT says your plan is ineligible, you can still connect Gemini.</p></li>
     <li><h2>Talk to Lynn</h2><p>Click her avatar to open chat. Drag and release her to move her around, or click her speech bubble to respond. Use <strong>Quiet mode</strong> in the tray for a quieter desktop.</p><p>When your active AI runs out of usage, Lynn tells you in chat, even if you send only an attachment. Check ChatGPT’s Usage settings or your Gemini API quota, or switch to another connected provider under <strong>Options → Active AI</strong>.</p></li>
-    ${taskReleaseAvailable(releases) ? `<li><h2>Give Lynn a task</h2><p>Choose <strong>Task</strong> in chat and describe what you want to accomplish. Lynn can plan several steps and use available tools. Approve each requested action, follow progress, or choose Pause or Stop. ${taskReleaseAvailable(releases, 1) ? 'Ask Lynn to read or interact with approved browser controls, type into native applications, and manage windows. You can allow repeated reads of an exact target for five minutes.' : 'Browser search and playback require the optional Playwright connection below.'} <a href="${repository}/blob/${taskReleaseAvailable(releases, 1) ? 'v0.2.1' : 'v0.2.0'}/docs/agent-tasks.md">Task mode guide.</a></p><figure class="task-preview"><img src="/media/previews/lynn-tasks.png" alt="Lynn’s task card with a completed step and a pending application approval" width="328" height="360" loading="lazy"><figcaption>Task interface with a demonstration goal.</figcaption></figure></li>` : ''}
+    ${taskReleaseAvailable(releases) ? `<li><h2>Give Lynn a task</h2><p>Choose <strong>Task</strong> in chat and describe what you want to accomplish. Lynn can plan several steps and use available tools. Approve each requested action, follow progress, or choose Pause or Stop. ${taskReleaseAvailable(releases, 1) ? 'Ask Lynn to read or interact with approved browser controls, type into native applications, and manage windows. You can allow repeated reads of an exact target for five minutes.' : 'Browser search and playback require the optional Playwright connection below.'} <a href="${repository}/blob/${taskGuideTag}/docs/agent-tasks.md">Task mode guide.</a></p><figure class="task-preview"><img src="/media/previews/lynn-tasks.png" alt="Lynn’s task card with a completed step and a pending application approval" width="328" height="360" loading="lazy"><figcaption>Task interface with a demonstration goal.</figcaption></figure></li>` : ''}
+    ${showChibi ? `<li id="chibi-lynn"><h2>How Chibi Lynn helps in Task mode</h2><p>Lynn can assign up to two read-only helpers to investigate separate questions at the same time. For example, one can review tutorial results Lynn already gathered with your approval while another checks whether Blender is installed after you approve the lookup.</p><p>Follow each helper’s assignment, progress, and findings in the task card. Use its <strong>Stop</strong> control to cancel that helper. Lynn checks important findings and asks for your approval before acting on your desktop or browser.</p></li>` : ''}
     <li><h2>Try an entertainment request</h2><p>Ask “What’s playing?”, “Switch to my YouTube tab”, or “Find jazz on Spotify”. Lynn asks which one if several targets match.</p></li>
     <li id="browser"><h2>Connect your browser</h2><p>${taskReleaseAvailable(releases, 1) ? 'The optional Playwright connection lets Lynn navigate, inspect and interact with approved browser tabs, as well as search YouTube and check playback.' : 'The optional Playwright pilot lets Lynn search YouTube, switch tabs, and check playback in Chrome or Edge.'} Install the extension in the profile you want to use, follow Lynn’s local Playwright setup, and approve the tabs you want her to control.</p><p><a href="${playwrightExtension}">Install the Playwright extension ↗</a> · <a href="${repository}/blob/main/docs/playwright-browser.md">Set up browser control ↗</a></p></li>
     ${taskReleaseAvailable(releases, 1) ? '<li id="report"><h2>Report an issue</h2><p>Choose <strong>Report an issue</strong> from Lynn’s tray. Describe what happened and review the public report before submitting. Use the GitHub form for screenshots or screen recordings. Lynn returns a link to the GitHub issue. Reporting needs an internet connection and is available while signed out.</p></li>' : ''}
