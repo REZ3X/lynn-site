@@ -137,17 +137,18 @@ test('exposes issue reporting and expanded controls only with a complete publish
   assert.match(render('/docs', {releases:readReleases([release('0.2.1')])}), /id="reporting"/);
 });
 
+function releaseFor(version) {
+  const tag = `v${version}`;
+  const names = [
+    `Lynn-${version}-windows-x64-setup.exe`,
+    `Lynn-${version}-windows-x64-offline-setup.exe`,
+    `Lynn-${version}-linux-x64.AppImage`,
+  ];
+  return {...official, tag_name: tag, html_url: `${root}/tag/${tag}`,
+    assets: names.map(name => ({state: 'uploaded', name, browser_download_url: `${root}/download/${tag}/${name}`}))};
+}
+
 test('explains Chibi Lynn when all three packages are available in a stable 0.2.2 release', () => {
-  function releaseFor(version) {
-    const tag = `v${version}`;
-    const names = [
-      `Lynn-${version}-windows-x64-setup.exe`,
-      `Lynn-${version}-windows-x64-offline-setup.exe`,
-      `Lynn-${version}-linux-x64.AppImage`,
-    ];
-    return {...official, tag_name: tag, html_url: `${root}/tag/${tag}`,
-      assets: names.map(name => ({state: 'uploaded', name, browser_download_url: `${root}/download/${tag}/${name}`}))};
-  }
   const release = releaseFor('0.2.2');
   const published = {releases: readReleases([release])};
   assert.match(render('/', published), /href="\/guide#chibi-lynn"/);
@@ -163,5 +164,30 @@ test('explains Chibi Lynn when all three packages are available in a stable 0.2.
     const feed = {releases: readReleases([record])};
     assert.doesNotMatch(render('/', feed), /href="\/guide#chibi-lynn"/);
     assert.doesNotMatch(render('/guide', feed), /id="chibi-lynn"/);
+  }
+});
+
+test('shows MCP and folder instructions only when stable v0.2.3 packages are available', () => {
+  const release = releaseFor('0.2.3');
+  const feed = {releases: readReleases([release])};
+  assert.match(render('/', feed), /href="\/guide#task-access"/);
+  const guide = render('/guide', feed);
+  assert.match(guide, /id="mcp-connectors"/);
+  assert.match(guide, /id="task-folders"/);
+  assert.match(guide, /blob\/v0\.2\.3\/docs\/agent-tasks\.md#custom-connectors-and-folders/);
+  assert.match(guide, /id="chibi-lynn"/);
+  assert.match(guide, /id="browser"/);
+  assert.match(render('/docs', feed), /Task access and privacy/);
+
+  for (const record of [
+    releaseFor('0.2.2'),
+    {...release, prerelease: true},
+    {...release, draft: true},
+    {...release, assets: release.assets.slice(1)},
+  ]) {
+    const olderFeed = {releases: readReleases([record])};
+    assert.doesNotMatch(render('/', olderFeed), /href="\/guide#task-access"/);
+    assert.doesNotMatch(render('/guide', olderFeed), /id="task-access"/);
+    assert.doesNotMatch(render('/docs', olderFeed), /Task access and privacy/);
   }
 });
